@@ -1,0 +1,2 @@
+(int)index, (int)door up, (int)door right, (int)door down, (int)door left
+1, 2, 3, -1, 5

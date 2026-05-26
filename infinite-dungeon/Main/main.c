@@ -3,8 +3,10 @@
 #include <string.h>
 #include <dirent.h>
 #include <time.h>
+#include <sys/stat.h>
 #include "helper_functions.h"
 #include "format_functions.h"
+#include "tree_functions.h"
 #include "room.h"
 
 /*
@@ -56,6 +58,36 @@ int main(void) {
 
 
 FILE* loadDungeonOutput() {
+    struct dirent* firstEntry;
+    DIR* firstDp = opendir("Output-files");
+    struct stat file_stat;
+
+    printf("\nDungeons available for load:\n\n");
+
+    int count = 0;
+    while((firstEntry = readdir(firstDp)) != NULL) {
+        if (strcmp(firstEntry->d_name, ".") == 0 || strcmp(firstEntry->d_name, "..") == 0) 
+            continue;
+
+        printf("\t%s", firstEntry->d_name);
+        
+        if (firstEntry->d_name[16] == '\0')
+            printf(" \t");
+        else 
+            printf("\t");
+
+        count++;
+        
+        if (count == 5) {
+            printf("\n");
+            count = 0;
+        }
+    }
+    
+    closedir(firstDp);
+
+    printf("\n\n");
+
     char* load_dungeon = userInput("Type a pre-existing dungeon to load one, or type a new name to create a new dungeon.\n"
             "(Leave blank to create a randomly named dungeon)\n"
             "Type \"exit\" to quit the program.\n\n\nLoad dungeon: ");
@@ -67,8 +99,7 @@ FILE* loadDungeonOutput() {
     
     if (strlen(load_dungeon) != 0) {
         snprintf(path, sizeof(path), "Output-files/%s.csv", load_dungeon);
-        printf("%s\n", path);
-        file = fopen(path, "r");
+        file = fopen(path, "a+");
     }
     else {
         srand(time(NULL));
@@ -98,12 +129,14 @@ FILE* loadDungeonOutput() {
             }
             if (done == 1) {
                 snprintf(path, sizeof(path), "Output-files/%s", dungeon_name);
-                file = fopen(path, "w");
+                file = fopen(path, "a");
                 printf("\nCreating new file named %s...\n", dungeon_name);
                 return file;
 
             }
         }
+
+        closedir(dp);
     }
 
     if (file != NULL) {
@@ -117,6 +150,8 @@ FILE* loadDungeonOutput() {
     free(load_dungeon);
     return file;
 }
+
+
 
 int gameMode() {
     char* user_input = NULL;
@@ -142,6 +177,6 @@ FILE* loadDungeonInput() {
 }
 
 void generateDungeon(FILE* file_in, FILE* file_out) {
-    
+    struct room* head = createDungeon(file_in, file_out); 
 }
 
